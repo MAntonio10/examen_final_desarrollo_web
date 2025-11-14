@@ -1,0 +1,89 @@
+<div class="container" [class.modo-oscuro]="modoOscuro()">
+  <button class="btn-tema" (click)="cambiarTema()" [attr.aria-label]="modoOscuro() ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'">
+    <span class="material-symbols-outlined">
+      {{ modoOscuro() ? 'wb_sunny' : 'bedtime' }}
+    </span>
+  </button>
+  
+  <h1>Sistema de Gestion de Turnos</h1>
+  
+  <div class="info-estudiante">
+    <p><strong>Nombre:</strong> Manuel Antonio Castellanos Segura</p>
+    <p><strong>Carnet:</strong> 1690-21-19430</p>
+  </div>
+  
+  @if (mensajeError()) {
+    <div class="mensaje-error">
+      {{ mensajeError() }}
+    </div>
+  }
+  
+  <div class="formulario">
+    <h2>Asignar Nuevo Turno</h2>
+    <div class="form-group">
+      <label>Nombre del Cliente:</label>
+      <input type="text" [(ngModel)]="nombreCliente" placeholder="Ingrese el nombre del cliente">
+    </div>
+    
+    <div class="form-group">
+      <label>Tipo de Tramite:</label>
+      <input type="text" [(ngModel)]="tipoTramite" placeholder="Ingrese el tipo de tramite">
+    </div>
+    
+    <div class="form-group">
+      <label>Prioridad:</label>
+      <select [(ngModel)]="prioridad">
+        <option value="normal">Normal</option>
+        <option value="urgente">Urgente</option>
+      </select>
+    </div>
+    
+    <button (click)="agregarTurno()">Agregar Turno</button>
+  </div>
+  
+  <div class="acciones">
+    <button class="btn-siguiente" (click)="atenderSiguiente()">Atender Siguiente</button>
+  </div>
+  
+  @if (siguienteTurno()) {
+    <div class="siguiente-turno">
+      <h3>Turno Actual en Atencion</h3>
+      <p><strong>ID:</strong> {{ siguienteTurno()!.id }}</p>
+      <p><strong>Cliente:</strong> {{ siguienteTurno()!.nombreCliente }}</p>
+      <p><strong>Tramite:</strong> {{ siguienteTurno()!.tipoTramite }}</p>
+      <p><strong>Prioridad:</strong> {{ siguienteTurno()!.prioridad }}</p>
+    </div>
+  }
+  
+  <div class="lista-turnos">
+    <h2>Lista de Turnos</h2>
+    @if (turnos().length === 0) {
+      <p class="sin-turnos">No hay turnos registrados</p>
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Cliente</th>
+            <th>Tramite</th>
+            <th>Prioridad</th>
+            <th>Fecha</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (turno of turnos(); track turno.id) {
+            <tr [class.atendido]="turno.atendido" [class.urgente]="turno.prioridad === 'urgente'">
+              <td>{{ turno.id }}</td>
+              <td>{{ turno.nombreCliente }}</td>
+              <td>{{ turno.tipoTramite }}</td>
+              <td>{{ turno.prioridad }}</td>
+              <td>{{ turno.fechaCreacion | date:'short' }}</td>
+              <td>{{ turno.atendido ? 'Atendido' : 'Pendiente' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </div>
+</div>
